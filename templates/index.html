@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>即兴投票</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #fff;
+            font-size: 2.2rem;
+            margin-bottom: 8px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .subtitle {
+            text-align: center;
+            color: rgba(255,255,255,0.8);
+            margin-bottom: 40px;
+            font-size: 1rem;
+        }
+
+        .card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 32px;
+            margin-bottom: 24px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.12);
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+        }
+
+        .card-title {
+            font-size: 1.3rem;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #f0f0f0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-title .icon {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            color: #fff;
+        }
+
+        .icon-create { background: linear-gradient(135deg, #667eea, #764ba2); }
+        .icon-vote { background: linear-gradient(135deg, #f093fb, #f5576c); }
+        .icon-result { background: linear-gradient(135deg, #4facfe, #00f2fe); }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e8e8e8;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+            outline: none;
+        }
+
+        input[type="text"]:focus {
+            border-color: #667eea;
+        }
+
+        .options-list {
+            margin: 16px 0;
+        }
+
+        .option-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+        }
+
+        .option-row input {
+            flex: 1;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: #fff;
+            padding: 12px 28px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-sm {
+            padding: 8px 14px;
+            font-size: 0.85rem;
+        }
+
+        .btn-danger {
+            background: #ff6b6b;
+            color: #fff;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #11998e, #38ef7d);
+            color: #fff;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #667eea;
+            color: #667eea;
+        }
+
+        .btn-outline:hover {
+            background: #667eea;
+            color: #fff;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .polls-container {
+            display: grid;
+            gap: 16px;
+        }
+
+        .poll-card {
+            background: #f8f9ff;
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid #e8ecff;
+            transition: all 0.3s;
+        }
+
+        .poll-card:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.1);
+        }
+
+        .poll-title {
+            font-size: 1.1rem;
+            color: #333;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .poll-meta {
+            font-size: 0.85rem;
+            color: #888;
+            margin-bottom: 14px;
+        }
+
+        .vote-options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .vote-option-btn {
+            padding: 12px 16px;
+            border: 2px solid #e8ecff;
+            border-radius: 10px;
+            background: #fff;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+            text-align: left;
+        }
+
+        .vote-option-btn:hover {
+            border-color: #667eea;
+            background: #f0f3ff;
+        }
+
+        .vote-option-btn.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #667eea10, #764ba210);
+        }
+
+        .voted-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            background: linear-gradient(135deg, #11998e, #38ef7d);
+            color: #fff;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .result-section {
+            margin-top: 16px;
+        }
+
+        .result-bar-container {
+            margin-bottom: 12px;
+        }
+
+        .result-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+            color: #555;
+        }
+
+        .result-bar {
+            height: 8px;
+            background: #e8ecff;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .result-bar-fill {
+            height: 100%;
+            border-radius: 4px;
+            transition: width 0.6s ease;
+        }
+
+        .chart-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 30px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .pie-chart {
+            width: 180px;
+            height: 180px;
+            position: relative;
+        }
+
+        .pie-chart canvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        .chart-legend {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            color: #555;
+        }
+
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+            flex-shrink: 0;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #aaa;
+        }
+
+        .empty-state p {
+            margin-top: 10px;
+            font-size: 0.95rem;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 14px 24px;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 0.95rem;
+            z-index: 9999;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .toast-success { background: linear-gradient(135deg, #11998e, #38ef7d); }
+        .toast-error { background: linear-gradient(135deg, #f5576c, #ff6b6b); }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .add-option-btn {
+            color: #667eea;
+            cursor: pointer;
+            font-size: 0.9rem;
+            padding: 8px 0;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .add-option-btn:hover {
+            text-decoration: underline;
+        }
+
+        .section-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            padding: 8px 18px;
+            border-radius: 20px;
+            border: none;
+            background: rgba(255,255,255,0.2);
+            color: #fff;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+
+        .tab-btn.active {
+            background: #fff;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .tab-btn:hover:not(.active) {
+            background: rgba(255,255,255,0.35);
+        }
+
+        .hidden { display: none; }
+
+        @media (max-width: 600px) {
+            body { padding: 20px 12px; }
+            h1 { font-size: 1.6rem; }
+            .card { padding: 20px; }
+            .chart-container { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>即兴投票</h1>
+        <p class="subtitle">快速创建投票，实时查看结果</p>
+
+        <div class="section-tabs">
+            <button class="tab-btn active" onclick="switchTab('create')">创建投票</button>
+            <button class="tab-btn" onclick="switchTab('vote')">参与投票</button>
+            <button class="tab-btn" onclick="switchTab('results')">查看结果</button>
+        </div>
+
+        <!-- 创建投票区 -->
+        <div id="tab-create" class="tab-content">
+            <div class="card">
+                <div class="card-title">
+                    <span class="icon icon-create">+</span>
+                    创建新投票
+                </div>
+                <input type="text" id="poll-title" placeholder="输入投票主题，例如：今天中午吃什么？">
+                <div class="options-list" id="options-list">
+                    <div class="option-row">
+                        <input type="text" class="option-input" placeholder="选项 1">
+                        <button class="btn btn-danger btn-sm" onclick="removeOption(this)">×</button>
+                    </div>
+                    <div class="option-row">
+                        <input type="text" class="option-input" placeholder="选项 2">
+                        <button class="btn btn-danger btn-sm" onclick="removeOption(this)">×</button>
+                    </div>
+                </div>
+                <div class="add-option-btn" onclick="addOption()">+ 添加选项</div>
+                <div style="margin-top: 20px;">
+                    <button class="btn btn-primary" onclick="createPoll()">发起投票</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 参与投票区 -->
+        <div id="tab-vote" class="tab-content hidden">
+            <div class="card">
+                <div class="card-title">
+                    <span class="icon icon-vote">✓</span>
+                    参与投票
+                </div>
+                <div id="polls-list" class="polls-container">
+                    <div class="empty-state">
+                        <p>暂无投票，去创建一个吧！</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 结果展示区 -->
+        <div id="tab-results" class="tab-content hidden">
+            <div class="card">
+                <div class="card-title">
+                    <span class="icon icon-result">◉</span>
+                    投票结果
+                </div>
+                <div id="results-list">
+                    <div class="empty-state">
+                        <p>暂无投票结果</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const COLORS = [
+            '#667eea', '#f093fb', '#4facfe', '#38ef7d',
+            '#fccb90', '#a18cd1', '#ff6b6b', '#48c6ef',
+            '#6a11cb', '#fc5c7d'
+        ];
+
+        let currentTab = 'create';
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById('tab-' + tab).classList.remove('hidden');
+            document.querySelectorAll('.tab-btn')[['create','vote','results'].indexOf(tab)].classList.add('active');
+            currentTab = tab;
+
+            if (tab === 'vote') loadPolls();
+            if (tab === 'results') loadResults();
+        }
+
+        function addOption() {
+            const list = document.getElementById('options-list');
+            const count = list.children.length + 1;
+            const row = document.createElement('div');
+            row.className = 'option-row';
+            row.innerHTML = `
+                <input type="text" class="option-input" placeholder="选项 ${count}">
+                <button class="btn btn-danger btn-sm" onclick="removeOption(this)">×</button>
+            `;
+            list.appendChild(row);
+        }
+
+        function removeOption(btn) {
+            const list = document.getElementById('options-list');
+            if (list.children.length <= 2) {
+                showToast('至少保留两个选项', 'error');
+                return;
+            }
+            btn.parentElement.remove();
+        }
+
+        async function createPoll() {
+            const title = document.getElementById('poll-title').value.trim();
+            const inputs = document.querySelectorAll('.option-input');
+            const options = Array.from(inputs).map(i => i.value.trim()).filter(v => v);
+
+            if (!title) { showToast('请输入投票主题', 'error'); return; }
+            if (options.length < 2) { showToast('请至少填写两个选项', 'error'); return; }
+
+            const res = await fetch('/api/polls', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title, options })
+            });
+
+            const data = await res.json();
+            if (res.ok) {
+                showToast('投票创建成功！');
+                document.getElementById('poll-title').value = '';
+                document.querySelectorAll('.option-input').forEach(i => i.value = '');
+                switchTab('vote');
+            } else {
+                showToast(data.error, 'error');
+            }
+        }
+
+        async function loadPolls() {
+            const res = await fetch('/api/polls');
+            const polls = await res.json();
+            const container = document.getElementById('polls-list');
+
+            if (polls.length === 0) {
+                container.innerHTML = '<div class="empty-state"><p>暂无投票，去创建一个吧！</p></div>';
+                return;
+            }
+
+            container.innerHTML = polls.map(poll => {
+                const optionsHtml = Object.keys(poll.options).map(opt => {
+                    if (poll.has_voted) {
+                        const total = poll.total_votes || 1;
+                        const pct = (poll.options[opt] / total * 100).toFixed(1);
+                        const colorIdx = Object.keys(poll.options).indexOf(opt) % COLORS.length;
+                        return `
+                            <div class="result-bar-container">
+                                <div class="result-label">
+                                    <span>${opt}</span>
+                                    <span>${pct}% (${poll.options[opt]}票)</span>
+                                </div>
+                                <div class="result-bar">
+                                    <div class="result-bar-fill" style="width:${pct}%;background:${COLORS[colorIdx]}"></div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                    return `<button class="vote-option-btn" onclick="submitVote('${poll.id}','${opt.replace(/'/g, "\\'")}')">${opt}</button>`;
+                }).join('');
+
+                const badge = poll.has_voted ? '<span class="voted-badge">已投票</span>' : '';
+                return `
+                    <div class="poll-card">
+                        <div class="poll-title">${poll.title} ${badge}</div>
+                        <div class="poll-meta">共 ${poll.total_votes} 票</div>
+                        <div class="vote-options">${optionsHtml}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function submitVote(pollId, option) {
+            const res = await fetch(`/api/polls/${pollId}/vote`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ option })
+            });
+
+            const data = await res.json();
+            if (res.ok) {
+                showToast('投票成功！');
+                loadPolls();
+            } else {
+                showToast(data.error, 'error');
+            }
+        }
+
+        async function loadResults() {
+            const res = await fetch('/api/polls');
+            const polls = await res.json();
+            const container = document.getElementById('results-list');
+
+            if (polls.length === 0) {
+                container.innerHTML = '<div class="empty-state"><p>暂无投票结果</p></div>';
+                return;
+            }
+
+            container.innerHTML = polls.map(poll => {
+                const total = poll.total_votes || 1;
+                const options = Object.entries(poll.options);
+
+                const barsHtml = options.map(([opt, count], idx) => {
+                    const pct = (count / total * 100).toFixed(1);
+                    return `
+                        <div class="result-bar-container">
+                            <div class="result-label">
+                                <span>${opt}</span>
+                                <span>${pct}% (${count}票)</span>
+                            </div>
+                            <div class="result-bar">
+                                <div class="result-bar-fill" style="width:${pct}%;background:${COLORS[idx % COLORS.length]}"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+
+                const canvasId = 'chart-' + poll.id;
+                const legendHtml = options.map(([opt, count], idx) => {
+                    const pct = (count / total * 100).toFixed(1);
+                    return `
+                        <div class="legend-item">
+                            <span class="legend-dot" style="background:${COLORS[idx % COLORS.length]}"></span>
+                            <span>${opt}: ${pct}%</span>
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="poll-card" style="margin-bottom:20px">
+                        <div class="poll-title">${poll.title}</div>
+                        <div class="poll-meta">共 ${poll.total_votes} 票</div>
+                        <div class="chart-container">
+                            <div class="pie-chart"><canvas id="${canvasId}" width="180" height="180"></canvas></div>
+                            <div class="chart-legend">${legendHtml}</div>
+                        </div>
+                        ${barsHtml}
+                    </div>
+                `;
+            }).join('');
+
+            polls.forEach(poll => {
+                drawPieChart('chart-' + poll.id, poll.options);
+            });
+        }
+
+        function drawPieChart(canvasId, options) {
+            const canvas = document.getElementById(canvasId);
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const entries = Object.entries(options);
+            const total = entries.reduce((s, [, v]) => s + v, 0);
+
+            const cx = 90, cy = 90, r = 80;
+            let startAngle = -Math.PI / 2;
+
+            if (total === 0) {
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.fillStyle = '#e8ecff';
+                ctx.fill();
+                ctx.fillStyle = '#aaa';
+                ctx.font = '14px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('暂无数据', cx, cy + 5);
+                return;
+            }
+
+            entries.forEach(([, count], idx) => {
+                const sliceAngle = (count / total) * Math.PI * 2;
+                ctx.beginPath();
+                ctx.moveTo(cx, cy);
+                ctx.arc(cx, cy, r, startAngle, startAngle + sliceAngle);
+                ctx.closePath();
+                ctx.fillStyle = COLORS[idx % COLORS.length];
+                ctx.fill();
+                startAngle += sliceAngle;
+            });
+
+            ctx.beginPath();
+            ctx.arc(cx, cy, 35, 0, Math.PI * 2);
+            ctx.fillStyle = '#f8f9ff';
+            ctx.fill();
+
+            ctx.fillStyle = '#333';
+            ctx.font = 'bold 16px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(total + '票', cx, cy + 6);
+        }
+
+        function showToast(msg, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.textContent = msg;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        // 自动刷新当前标签页数据
+        setInterval(() => {
+            if (currentTab === 'vote') loadPolls();
+            if (currentTab === 'results') loadResults();
+        }, 5000);
+    </script>
+</body>
+</html>
